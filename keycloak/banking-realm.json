@@ -9,12 +9,12 @@
       "publicClient": true,
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
-      "redirectUris": ["http://localhost:4200/*"],
-      "webOrigins": ["http://localhost:4200"],
+      "redirectUris": ["http://localhost:4200/*", "http://localhost/*"],
+      "webOrigins": ["http://localhost:4200", "http://localhost"],
       "attributes": {
-        "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:4200/*"
-      },
+      "pkce.code.challenge.method": "S256",
+      "post.logout.redirect.uris": "http://localhost:4200/*##http://localhost/*"
+},
       "protocolMappers": [
         {
           "name": "banking-api-audience",

@@ -1,11 +1,32 @@
 services:
   frontend:
+    build: ./frontend
     image: banking-fe:1.0
+    ports:
+      - "4200:80"
 
   backend:
+    build: ./backend
     image: banking-be:1.0
-
-  proxy:
-    image: banking-proxy:1.0
     ports:
-      - "80:80"
+      - "8000:8000"
+    environment:
+      - KEYCLOAK_ISSUER=http://localhost:8080/realms/banking
+      - KEYCLOAK_AUDIENCE=banking-api
+    extra_hosts:
+      - "localhost:host-gateway"
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.5
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:?Set KEYCLOAK_ADMIN_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./keycloak/banking-realm.json:/opt/keycloak/data/import/banking-realm.json:ro
+      - keycloak-data:/opt/keycloak/data
+
+volumes:
+  keycloak-data:

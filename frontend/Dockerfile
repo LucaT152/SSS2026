@@ -3,7 +3,7 @@ FROM node AS build
 WORKDIR /app
 
 # Clona l'intero repository dentro /app
-RUN git clone https://github.com/mmenapace/SomeBankingApp.git .
+RUN git clone -b develop https://github.com/mmenapace/SomeBankingApp.git .
 
 # Spostati nella sottocartella del frontend dove c'è package.json
 WORKDIR /app/frontend
