@@ -1,54 +1,35 @@
 # Simple Banking Application
 
-This project contains a FastAPI banking API and an Angular frontend. The frontend calls the API at `http://127.0.0.1:8000`.
+Questo repository contiene la configurazione containerizzata, l'integrazione per l'autenticazione e la pipeline CI/CD del progetto **SomeBankingApp** (frontend Angular, backend FastAPI e identity provider Keycloak).
 
-## Requirements
+## Architettura e Porte
 
-- Python 3.10 or later
-- Node.js and npm (for the frontend)
+| Servizio | Container / Immagine | Porta | Descrizione |
+| :--- | :--- | :--- | :--- |
+| **Frontend** | `banking-fe:1.0` | `http://localhost:4200` | Interfaccia web Angular (`SomeBankingFrontend`) |
+| **Backend** | `banking-be:1.0` | `http://localhost:8000` | API REST FastAPI (`0.0.0.0:8000`), documentazione Swagger su `/docs` |
+| **Keycloak** | `quay.io/keycloak/keycloak:26.3.5` | `http://localhost:8080` | Identity & Access Management (realm `banking`) |
+| **Jenkins** | `jenkins-lts` (`jenkins-pronto`) | `http://localhost:4000` | Server CI/CD (opzionale, container separato) |
 
-## Run the application
+## Struttura del Repository
 
-Start the backend and frontend in separate terminals.
+- `docker-compose.yaml` — Orchestra i servizi `frontend`, `backend` e `keycloak`.
+- `backend/Dockerfile` — Clona il backend dal branch `develop` e avvia Uvicorn in ascolto su `0.0.0.0:8000`.
+- `frontend/Dockerfile` — Compila l'applicazione Angular dal branch `develop` e la serve tramite Nginx.
+- `keycloak/banking-realm.json` — Configurazione preimpostata del realm Keycloak (`banking`), dei client (`banking-frontend`, `banking-api`) e dei redirect URI (`http://localhost:4200/*`).
+- `jenkins/` — Jenkinsfile e definizioni della pipeline CI/CD.
 
-### 1. Start the backend
+## Requisiti
 
-From the `backend` directory, create and activate a virtual environment, then install the API dependencies:
+- **Docker Desktop** (con Docker Compose v2)
+- **Git**
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install fastapi sqlalchemy uvicorn
-```
+## Configurazione e Avvio con Docker Compose
 
-If PowerShell prevents activation, use the virtual environment's interpreter directly for the install and launch commands:
+### 1. Configura le variabili d'ambiente
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install fastapi sqlalchemy uvicorn
-.\.venv\Scripts\python.exe -m uvicorn main:app --reload
-```
+Crea un file `.env` nella cartella principale del progetto (escluso da Git tramite `.gitignore`) con le credenziali dell'amministratore di Keycloak:
 
-Otherwise, with the environment activated, launch the API:
-
-```powershell
-python -m uvicorn main:app --reload
-```
-
-The API is available at `http://127.0.0.1:8000`. Interactive API documentation is at `http://127.0.0.1:8000/docs`.
-
-The SQLite database is stored in `backend/bank.db`. If it does not exist, the application creates it on startup.
-
-### 2. Start the frontend
-
-In a second terminal, change to `frontend/SomeBankingFrontend` and install the dependencies:
-
-```powershell
-npm ci
-npm start
-```
-
-Open `http://localhost:4200` in your browser. The backend allows requests from this local frontend origin.
-
-## Notes
-
-This application is a demonstration backend, not a production banking system. It uses a local SQLite database and includes a starter balance when creating a user.
+```env
+KEYCLOAK_ADMIN_USER=admin
+KEYCLOAK_ADMIN_PASSWORD=admin
